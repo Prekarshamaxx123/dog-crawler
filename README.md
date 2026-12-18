@@ -1,331 +1,293 @@
-# 🐕 Dog-Crawler - Worldwide Best Crawling Tool
-
 <div align="center">
 
-![Dog-Crawler](https://img.shields.io/badge/Dog--Crawler-Advanced%20Web%20Crawler-blue)
-![Python](https://img.shields.io/badge/Python-3.7%2B-green)
-![Platform](https://img.shields.io/badge/Platform-Windows%2C%20Linux%2C%20Kali-lightgrey)
-![License](https://img.shields.io/badge/License-Educational%20Use-only)
+# 🐕 DogCrawler v3.0
 
-**Advanced Web Crawling Solution with Onion Site Support**
+### Modern Tree-Based Runtime JavaScript Web Crawler & Recon Engine
 
-*Powered by PREKASH TECH | WhatsApp: +94721986326*
+**Fast, headless Chromium (CDP) web crawler for JavaScript SPAs, Tor `.onion` hidden services, API discovery, recursive fuzzing, and interactive HTML tree reporting.**
+
+[![Version](https://img.shields.io/badge/Version-3.0-00d4ff?style=for-the-badge)](https://github.com/Prekarshamaxx123/dog-crawler)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Engine](https://img.shields.io/badge/Engine-Native%20Chromium%20CDP-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromedevtools.github.io/devtools-protocol/)
+[![Tor](https://img.shields.io/badge/Tor-.onion%20Supported-7D4698?style=for-the-badge&logo=torbrowser&logoColor=white)](https://www.torproject.org/)
+[![Platform](https://img.shields.io/badge/OS-Kali%20%7C%20Linux%20%7C%20Windows-success?style=for-the-badge)](https://github.com/Prekarshamaxx123/dog-crawler)
+[![GitHub Stars](https://img.shields.io/github/stars/Prekarshamaxx123/dog-crawler?style=for-the-badge&color=yellow)](https://github.com/Prekarshamaxx123/dog-crawler/stargazers)
+[![GitHub Issues](https://img.shields.io/github/issues/Prekarshamaxx123/dog-crawler?style=for-the-badge&color=red)](https://github.com/Prekarshamaxx123/dog-crawler/issues)
+
+[Features](#-key-features) • [Installation](#-installation) • [Usage Examples](#-usage-examples) • [CLI Flags](#-cli-flags-reference) • [Output Files](#-output-files) • [Architecture](#-how-it-works-5-phase-tree-architecture) • [Support](#-contact--support)
 
 </div>
 
-## 📖 Table of Contents
-- [Overview](#-overview)
-- [✨ Features](#-features)
-- [🚀 Quick Start](#-quick-start)
-- [📦 Installation](#-installation)
-- [🔧 Usage](#-usage)
-- [🌐 Onion Site Support](#-onion-site-support)
-- [📊 Crawling Modes](#-crawling-modes)
-- [📁 Output Structure](#-output-structure)
-- [🛠️ Requirements](#️-requirements)
-- [📞 Contact & Support](#-contact--support)
-- [⚠️ Disclaimer](#️-disclaimer)
+---
 
-## 🎯 Overview
+## 🚀 Overview
 
-**Dog-Crawler** is an advanced, multi-threaded web crawling tool designed for comprehensive website reconnaissance and mapping. Built with cutting-edge technology, it supports both surface web and onion sites with dual crawling modes for flexible scanning operations.
+**DogCrawler v3.0** is a next-generation, open-source **Python web crawler and reconnaissance tool** built for modern **2026/2027 JavaScript websites, SPAs (React, Next.js, Vue, Nuxt, Angular, SvelteKit), REST/GraphQL APIs, and Tor `.onion` hidden services**.
 
+Unlike traditional HTML-only scrapers, DogCrawler drives **Google Chrome / Chromium directly via the Chrome DevTools Protocol (CDP)** over async WebSockets — **with zero Node.js or Playwright driver overhead**. It maps websites **level-by-level like a tree**, capturing every real-time network request, dynamic asset, hidden route, form field, WebSocket endpoint, and parameter automatically.
 
-### 👉 Command 
+> **Why DogCrawler?**
+> - Zero Node.js dependency — lightweight native Chromium CDP engine
+> - Works with **or without** wordlists
+> - Real generic JS/CSS/JSON route extraction (no hardcoded `api`/`admin` word guessing)
+> - Built-in **Cloudflare / HTTP 429 rate-limit recovery**, `/cdn-cgi/` noise filter, and Chromium error-page protection
+> - Real-time terminal dashboard with bottom progress bar & interactive dark-mode **`tree.html`** report
+
+---
+
+## ✨ Key Features
+
+### 🕸️ 5-Phase Tree-Based Runtime Crawling
+- **Phase 1 — Smart Discovery & Optional Passive OSINT (`--passive`)**: Probes `robots.txt` (`Allow`, `Disallow`, `Sitemap`), recursive sitemaps (`sitemap.xml`, `sitemap_index.xml`, `wp-sitemap.xml`), `security.txt`, `manifest.json`, `humans.txt`, `crossdomain.xml`, **RSS/Atom feeds** (`/feed`, `/rss.xml`, `/atom.xml`), and **OpenAPI/Swagger specs** (`/openapi.json`, `/swagger.json`, `/v2/api-docs`, `/v3/api-docs`). With `--passive`, also queries **crt.sh** (Certificate Transparency subdomains) and **Wayback Machine CDX** archives.
+- **Phase 2 — Native Headless Chromium CDP Engine**: Executes JavaScript in real time to capture XHR/fetch calls, scripts, images, fonts, CSS, PDFs, redirects, and dynamically mounted routes.
+- **Phase 2.5 — Enhanced Sequential Pattern Enumeration**: Auto-detects numeric (`?id=1,2,3`, zero-padded `01,02`, `/posts/10,11`) and alphabetic (`?tab=a,b`) URL patterns, verifies responses with **dual-probe soft-404 similarity checks** (status + normalized SHA-1 body hash + `<title>` + byte tolerance), and continues past missing items (`--seq-gap`, default `5`).
+- **Phase 3 — Recursive Wordlist Fuzzing (`-w`)**: Fuzzes every discovered directory (including parent folders of assets!) recursively (`--fuzz-depth`) with **24 built-in backup/config/server extensions**, custom extension wordlists (`-e extensions.txt`), and status filters (`--mc`/`--fc`).
+- **Phase 3.5 — 2nd-Pass Chromium Feedback Loop**: Feeds newly discovered HTML pages from Phase 2.5 and Phase 3 back into headless Chromium to execute their JavaScript and crawl their subtrees (`--no-second-pass` to disable).
+
+### 🔍 Deep Modern Web Extraction
+- **Asset Ancestor Folder Walking**: For `/assets/vendor/js/layout-helpers.js`, automatically walks `/assets/`, `/assets/vendor/`, and `/assets/vendor/js/` in exact tree depth order to discover directory listings and sibling files.
+- **CSS & Inline Style Extraction**: Parses `url(...)` and `@import` inside `<style>` tags, inline `style="..."` attributes, and external `.css` stylesheets.
+- **JSON API Response URL Extraction**: Recursively extracts real URLs, WebSocket endpoints, and root-relative paths from runtime JSON responses (`<= 2 MB`).
+- **Framework Hydration & JS Bundles (`<= 5 MB`)**: Extracts routes from `<script id="__NEXT_DATA__">`, `window.__NUXT__`, `window.__INITIAL_STATE__`, dynamic `import("./...")`/`require("./...")`, relative paths (`./`, `../`), hash routes (`#/...`, `#!/...`), and **`.js.map` source maps**.
+- **Open Shadow DOM, Comments & Forms**: Recursively scans Open Shadow DOM (`el.shadowRoot`), HTML comments, `<meta http-equiv="refresh">`, `og:url`/`og:image`, `<base href>`, `onclick`, `formaction`, and saves all `<form>` structures to `forms.txt`.
+- **Safe Click-to-Discover & Auto-Scroll**: Triggers lazy-loaded content via scrolling and safely clicks non-destructive UI controls (`[role="tab"]`, `details > summary`, `[aria-expanded="false"]`) while strictly skipping logout/delete/submit/buy controls.
+- **WebSockets & HTTP Methods**: Captures `ws://`/`wss://` endpoints (`websockets.txt`), HTTP methods (`GET`/`POST`/`PUT`), and POST/JSON body **parameter key names** (`urls_meta.jsonl`).
+
+### 🧅 Tor `.onion`, Stealth & Reliability
+- **Complete Tor `.onion` Support (`--tor`, `--tor-port`)**: Auto-detects Tor SOCKS5 (`9050` daemon / `9150` Tor Browser), defaults bare `.onion` targets to `http://`, uses remote-DNS **`socks5h://`** for HTTP phases, and sets Chromium **`--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1`** to prevent DNS leaks.
+- **Speed Profiles (`--speed`)**: Choose `stealth`, `slow`, `normal`, `fast`, or `turbo` (or override individual flags `-c`, `--fuzz-concurrency`, `--delay`, `--wait`).
+- **WAF / HTTP 429 Hardening**: Gentle Phase 1 pacing, immediate Phase 1 bailout on `429`, homepage cooldown retry respecting `Retry-After`, `/cdn-cgi/` noise exclusion, Chromium real-version User-Agent syncing, and `chrome-error://` (Dinosaur Game) filtering.
+- **SSL Bypass**: Handles self-signed / expired certificates cleanly in both `httpx` and Chromium.
+- **Batch Crawling (`-l targets.txt`)**: Crawl multiple websites in one run; each target gets its own `<domain>/` output directory.
+- **Checkpoint / Resume (`--resume`)**: Press `Ctrl+C` safely anytime — progress and partial outputs are flushed in real time and resumable.
+- **Owner Integrity Lock**: Built-in SHA-256 multi-module integrity check bound to the official author (`Prekarshamaxx123`).
+
+### 🎨 Real-Time Terminal UI & Visual Reports
+- **Live Bottom Progress Bar**: Shows active phase, current URL, `%` progress, elapsed time, and real-time counters (`INTERNAL`, `EXTERNAL`, `OTHER`, `PARAMETER`, `SUBDOMAIN`, `FOLDERS`, `SECRETS`).
+- **Interactive `tree.html` Report**: Dark-mode, collapsible website tree with live search, category filter pills, HTTP status badges, content-type, byte size, HTTP method badges, POST body keys, forms, WebSockets, and secrets sections.
+- **Structured `report.json`**: Ready for automation and downstream tooling.
+
+---
+
+## 🏗️ How It Works (5-Phase Tree Architecture)
+
+```mermaid
+flowchart LR
+    A["Target URL / -l targets.txt"] --> B["Phase 1: Discovery\nrobots.txt, sitemaps, feeds,\nOpenAPI, optional --passive"]
+    B --> C["Phase 2: Chromium CDP\nTree Crawl (JS, Shadow DOM,\nCSS, JSON, Source Maps, Forms)"]
+    C --> D["Phase 2.5: Sequence Enum\nid=1,2,3 / tab=a,b / /posts/1,2\n(Gap tolerance + soft-404 check)"]
+    D --> E["Phase 3: Recursive Fuzz (-w)\n24 default exts / -e file\nDual-probe soft-404 filter"]
+    E --> F["Phase 3.5: 2nd-Pass Crawl\nRender newly found HTML pages"]
+    F --> G["Real-Time Output Folder\n*.txt, urls_meta.jsonl,\ntree.html, report.json"]
+```
+
+---
+
+## 📦 Installation
+
+### Quick One-Step Install (Recommended)
+
 ```bash
-
-# Run with docker
-
-sudo docker run -it --rm -v $(pwd):/app/output cyberpre/dog-crawler:v4
-
-
-
-[ pwd - output path, you can change it]
-
-🤖 First time you want download 300MB. (chromium-driver)
-
-
+git clone https://github.com/Prekarshamaxx123/dog-crawler.git
+cd dog-crawler
+python3 install.py
 ```
 
+`install.py` automatically:
+1. Installs required Python packages (`aiohttp`, `httpx`, `rich`, `tldextract`, plus optional `socksio` for Tor/SOCKS5h).
+2. Detects or installs **Chromium** (no Node.js or Playwright needed!).
+3. Registers the global **`dogcrawler`** command in your shell `PATH` (`~/.local/bin/dogcrawler` or `/usr/local/bin/dogcrawler` on Linux/Kali/macOS; `dogcrawler.cmd` on Windows).
 
+### Manual Install
 
-## ✨ Features
-
-### 🎨 Core Capabilities
-- **🌐 Dual Crawling Modes** - FAST 🚀 & ALL 🔍 scanning options
-- **🕸️ Onion Site Support** - Complete .onion domain compatibility
-- **⚡ Multi-threaded** - High-speed parallel processing
-- **🎯 Smart URL Discovery** - Advanced duplicate prevention
-- **📁 File Type Categorization** - Automatic file classification
-- **🔒 SSL Bypass** - Self-signed certificate support
-- **🔍 Enhanced sequential detection** - Response similarity checking
-- **🌐 JavaScript site detection** - Auto URL extraction
-- **🗺️ Sitemap checking** - Additional URL discovery
-- **🚀 No Need Wordlist** -  Smart URL Discovery
-- **⭐ Smart parameter injectio** - Enhanced Prekash URL Generation
-
-### 🔧 Technical Features
-- **Colorized Console Output** - Beautiful terminal interface
-- **Progress Tracking** - Real-time scanning statistics
-- **Error Handling** - Robust network error management
-- **Cross-Platform** - Windows, Linux, and Kali Linux compatible
-- **No Dependencies** - Easy setup and deployment
-- **Patterns Auto-Detected** - Sequential patterns auto-detected and generated
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Python 3.7 or higher
-- Internet connection
-- For onion sites: Tor browser (optional)
-<div align="center">
-   
-
-please Requirements Versions check - we try auto install
-
-</div>
-
-
-### Requirements File
-```txt
-Python 3.13.9
-requests>=2.28.0
-beautifulsoup4>=4.11.0
-fake-useragent>=1.1.0
-colorama>=0.4.0
-urllib3>=1.26.0
-bs4>=0.0.2
-cython>=3.2.2
-selenium==4.40.0
-```
-
-
-
-**Follow the prompts:**
-1. Enter target URL
-2. Choose crawl mode (FAST/ALL)
-3. Set thread count (default: 5)
-4. Set delay between requests (default: 1s)
-
-### Example Sessions
-
-**Regular Website Scan:**
 ```bash
-> python dog-crawler.py
-Enter the website URL: https://example.com
-Select Crawl Mode:
-[1] FAST 🚀 - Quick scan (Katana-style, limited depth)
-[2] ALL 🔍 - Deep complete scan (all pages)
-Enter choice (1 or 2): 1
+git clone https://github.com/Prekarshamaxx123/dog-crawler.git
+cd dog-crawler
+pip install -r requirements.txt
+python3 dogcrawler.py --version
 ```
 
-**Deep Site Scan:**
-```bash
-> python dog-crawler.py
-Enter the website URL: http://example.onion
-Select Crawl Mode:
-[1] FAST 🚀 - Quick scan (Katana-style, limited depth)  
-[2] ALL 🔍 - Deep complete scan (all pages)
-Enter choice (1 or 2): 2
-```
-
-## 🌐 Onion Site Support
-
-Dog-Crawler provides seamless onion site crawling capabilities:
-
-### Prerequisites for Onion Sites
-1. **Tor Browser** (Recommended)
-   - Download from: https://www.torproject.org/
-   - Keep Tor browser running during scans
-
-2. **OR Tor Proxy Configuration**
-   ```python
-   # Manual proxy configuration (if needed)
-   proxies = {
-       'http': 'socks5h://127.0.0.1:9050',
-       'https': 'socks5h://127.0.0.1:9050'
-   }
-   ```
-
-3. **OR Use Proxychains**
-   ```python
-   sudo apt install tor
-   sudo systemctl start tor
-   proxychains sudo docker run -it --rm -v $(pwd):/app/output cyberpre/dog-crawler:v2
-   ```
-
-### Onion Site Usage
-```bash
-# Direct onion site crawling
-python dog-crawler.py
-# Enter: http://example.onion
-
-# The script automatically:
-# - Detects .onion domains
-# - Uses appropriate timeouts
-# - Disables SSL verification
-# - Handles Tor network delays
-```
-<img width="1346" height="879" alt="Screenshot 2025-11-29 232058" src="https://github.com/user-attachments/assets/c22f19a9-3c7f-4325-b40f-447ac8810602" />
-<img width="715" height="687" alt="Screenshot 2025-11-29 221612" src="https://github.com/user-attachments/assets/e2f175fc-5b61-46d1-b2fb-589bf2169875" />
-
-
-
-## 📊 Crawling Modes
-
-### 🚀 FAST Mode (Katana-Style)
-- **Purpose**: Quick reconnaissance and initial mapping
-- **Depth**: Limited to 2 levels
-- **Speed**: Ultra-fast scanning
-- **Resources**: Basic file extraction only
-- **Use Case**: Initial target assessment
-
-### 🔍 ALL Mode (Complete Scan)  
-- **Purpose**: Comprehensive website mapping
-- **Depth**: Unlimited crawling depth
-- **Speed**: Thorough but slower
-- **Resources**: All file types extracted
-- **Use Case**: Complete website analysis
-
-### Mode Comparison
-| Feature | FAST Mode | ALL Mode |
-|---------|-----------|----------|
-| Crawling Depth | 2 levels | Unlimited |
-| File Extraction | Basic | Comprehensive |
-| Speed | 🚀 Very Fast | 🐢 Moderate |
-| Resource Usage | Low | High |
-| Output Detail | Essential URLs | Complete Map |
-
-## 📁 Output Structure
-
-After each scan, Dog-Crawler creates a comprehensive output directory:
-
-```
-dog_crawled_example_com/
-├── 📄 all_urls.txt              # All discovered URLs
-├── 📄 internal_urls.txt         # Target domain URLs only
-├── 📄 external_urls.txt         # External domain URLs
-├── 📄 external_domains.txt      # List of external domains
-├── 📄 pdf_urls.txt             # PDF documents
-├── 📄 png_urls.txt             # PNG images
-├── 📄 jpg_urls.txt             # JPG images
-├── 📄 css_urls.txt             # CSS files
-├── 📄 js_urls.txt              # JavaScript files
-├── 📄 [other_file_types].txt   # Additional file types
-└── 📄 crawling_summary.txt     # Detailed scan report
-```
-
-### Output File Details
-
-**`crawling_summary.txt` Example:**
-```txt
-=== DOG-CRAWLER SCAN SUMMARY ===
-Scan Tool: Dog-Crawler
-Powered by: PREKASH TECH
-Contact: +94721986326
-For: Educational Purposes Only
-Crawl Mode: FAST
-Base URL: https://example.com
-Total Pages Crawled: 45
-Total Unique URLs Found: 128
-Internal URLs: 89
-External URLs Found: 39
-Files Found: 23
-Scan completed: 2024-01-15 14:30:22
-```
-
-## 🛠️ Requirements
-
-### Python Packages
-```txt
-requests>=2.32.5          # HTTP requests handling
-beautifulsoup4>=4.14.3    # HTML parsing
-fake-useragent>=2.2.0     # User-Agent rotation
-colorama>=0.4.6          # Colored console output
-urllib3>=2.5.0          # HTTP client library
-bs4>=0.0.2
-cython>=3.2.2
-```
+> On first run, `dogcrawler.py` also checks and auto-installs missing packages/Chromium automatically.
 
 ### System Requirements
-- **OS**: Windows 10/11, Linux, Kali Linux
-- **Python**: 3.7 or higher
-- **RAM**: 2GB minimum, 4GB recommended
-- **Storage**: 100MB free space
-- **Network**: Stable internet connection
+- **OS:** Kali Linux, Ubuntu/Debian, Linux, macOS, Windows 10/11
+- **Python:** 3.10+
+- **Browser:** Chromium or Google Chrome (auto-detected)
+- **Optional (for `.onion` sites):** Tor daemon (`sudo apt install tor && sudo systemctl start tor`)
+
+---
+
+## ⚡ Usage Examples
+
+```bash
+# Basic runtime JavaScript tree crawl (no wordlist required)
+dogcrawler -u https://example.com
+
+# Fast crawl + interactive tree.html & report.json
+dogcrawler -u https://example.com --speed fast
+
+# Stealth crawl for Cloudflare / rate-limited websites
+dogcrawler -u https://example.com --speed stealth --delay 1000
+
+# Full crawl with wordlist (uses 24 built-in backup/config/server extensions automatically)
+dogcrawler -u https://example.com -w /path/to/wordlist.txt
+
+# Custom extensions wordlist file (one extension per line)
+dogcrawler -u https://example.com -w wordlist.txt -e extensions.txt
+
+# Disable default extensions
+dogcrawler -u https://example.com -w wordlist.txt -e none
+
+# Crawl with passive crt.sh (CT) + Wayback Machine CDX discovery
+dogcrawler -u https://example.com --passive -w wordlist.txt
+
+# Authenticated crawling (headers + cookies) with logout exclusion & param dedup
+dogcrawler -u https://example.com \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  --cookie "session=abc123; role=user" \
+  --exclude "logout|signout|delete" \
+  --dedup-params \
+  --resume
+
+# Crawl a list of target URLs (each saved in its own domain folder)
+dogcrawler -l targets.txt --speed fast -w wordlist.txt
+
+# Crawl a Tor .onion hidden service (DNS-leak protection ON automatically)
+dogcrawler -u http://examplehiddenservice.onion --tor
+dogcrawler -u examplehiddenservice.onion --tor-port 9150
+
+# Route through a proxy (e.g. Burp Suite)
+dogcrawler -u https://example.com --proxy http://127.0.0.1:8080
+```
+
+---
+
+## 🎛️ Speed Profiles (`--speed`)
+
+| Profile | Chromium Tabs | Fuzz Workers | Base Delay | Post-Load Wait | Best For |
+|---|---:|---:|---:|---:|---|
+| `stealth` | `1` | `5` | `600ms` | `1200ms` | Cloudflare / strict WAF / rate-limited sites |
+| `slow` | `2` | `10` | `250ms` | `1000ms` | Sensitive production apps |
+| `normal` *(default)* | `3` | `25` | `0ms` | `900ms` | Balanced everyday crawling |
+| `fast` | `6` | `50` | `0ms` | `500ms` | Fast sites & staging environments |
+| `turbo` | `10` | `90` | `0ms` | `250ms` | Local labs & high-capacity targets |
+
+> Explicit `-c`, `--fuzz-concurrency`, `--delay`, or `--wait` flags always override preset defaults.
+
+---
+
+## 🛠️ CLI Flags Reference
+
+| Flag | Description | Default |
+|---|---|---|
+| `-u`, `--url` | Target website URL (or pass positionally) | — |
+| `-l`, `--list` | Path to file containing multiple target URLs (one per line) | — |
+| `-w`, `--wordlist` | Wordlist file path for Phase 3 recursive folder fuzzing | None |
+| `-e`, `--extensions` | Comma-separated list **or** file path wordlist (`none` to disable) | Built-in (24) |
+| `--fuzz-depth` | Maximum recursion depth for newly discovered folders | `2` |
+| `--mc` / `--fc` | Match / filter HTTP status codes during fuzzing (e.g. `200,301,403`) | Smart defaults |
+| `--speed` | Speed preset: `stealth`, `slow`, `normal`, `fast`, `turbo` | `normal` |
+| `-c`, `--concurrency` | Concurrent Chromium tabs during tree crawl | Preset |
+| `--fuzz-concurrency` | Concurrent HTTP workers during wordlist fuzzing | Preset |
+| `-d`, `--depth` | Maximum directory tree depth (`-1` for unlimited) | `5` |
+| `-m`, `--max-pages` | Maximum internal pages to render (`0` for unlimited) | `200` |
+| `--timeout` | Per-page timeout in seconds | `18` (`45` w/ Tor) |
+| `--wait` | Post-load JS wait in milliseconds | Preset |
+| `--delay` | Base delay between requests in milliseconds | Preset |
+| `--seq-gap` | Consecutive misses/404s allowed in sequence enumeration | `5` |
+| `--seq-max` | Maximum generated probes per detected sequence pattern | `100` |
+| `--no-sequence` | Disable automatic numeric/alphabetic sequence enumeration | Off |
+| `-H`, `--header` | Custom HTTP header (repeatable) | None |
+| `--cookie` | Cookie header string (`k=v; k2=v2`) | None |
+| `--follow-subdomains` | Also actively crawl discovered subdomains | Off |
+| `--exclude` | Regex pattern of URLs to skip crawling | None |
+| `--dedup-params` | Deduplicate `parameter.txt` by path + parameter names | Off |
+| `--passive` | Query crt.sh (CT) & Wayback Machine CDX passively | Off |
+| `--tor` | Route all crawling (incl. `.onion` & DNS) through Tor SOCKS5 | Auto for `.onion` |
+| `--tor-port` | Custom Tor SOCKS5 port (auto-detects `9050` or `9150`) | Auto |
+| `--proxy` | HTTP/SOCKS proxy URL | None |
+| `--user-agent` | Custom User-Agent header | Real Chromium UA |
+| `--no-headless` | Show Chromium window instead of headless mode | Off |
+| `--no-scroll` | Disable SPA auto-scroll | Off |
+| `--no-click` | Disable safe tab/accordion/details clicking | Off |
+| `--no-second-pass` | Skip 2nd-pass Chromium crawl on Phase 2.5/3 HTML hits | Off |
+| `--no-sourcemaps` | Disable `.js.map` source-map parsing | Off |
+| `--no-secrets` | Disable JS/JSON secret & token scanning | Off |
+| `--no-report` | Skip generating `tree.html` and `report.json` | Off |
+| `--resume` | Resume an interrupted scan from checkpoint | Off |
+| `-v`, `--version` | Display version and exit | — |
+
+---
+
+## 📁 Output Files
+
+Every scan automatically creates a folder named after the target domain inside your current working directory (e.g. `./example.com/`) and flushes results in real time:
+
+| File | Contents |
+|---|---|
+| `internal.txt` | Main domain pages & endpoints |
+| `external.txt` | External third-party URLs (social media, CDNs, etc.) |
+| `other.txt` | Static & direct resource URLs (`.jpg`, `.gif`, `.js`, `.css`, `.pdf`, `.zip`, fonts, media) |
+| `parameter.txt` | Parameterized URLs containing `=` (supports `--dedup-params`) |
+| `subdomain.txt` | Discovered subdomain URLs of the main domain |
+| `forms.txt` | Discovered HTML forms (`[METHOD] action  inputs: ...`) |
+| `websockets.txt` | Discovered `ws://` & `wss://` WebSocket endpoints |
+| `secrets.txt` | High-signal tokens, API keys, JWTs, private key blocks, GraphQL hints |
+| `urls_meta.jsonl` | Real-time JSONL metadata (`status`, `content_type`, `size`, `method`, `post_keys`, `source`) |
+| `tree.html` | Interactive dark-mode collapsible website tree report with search & filters |
+| `report.json` | Structured JSON export of the entire scan |
+
+### Built-In Default Fuzzing Extensions (24)
+```text
+php, bak, old, orig, save, swp, txt, zip, tar.gz, sql, env, conf,
+config, ini, json, xml, log, inc, dist, js, html, asp, aspx, jsp
+```
+
+---
+
+## 🔄 Changelog
+
+### v3.0 (Latest)
+- Native **Headless Chromium CDP** engine (zero Node.js / Playwright driver overhead)
+- **5-Phase Tree Architecture**: Discovery + Chromium CDP + Sequence Enum + Recursive Fuzzing + 2nd-Pass Crawl
+- Added **Open Shadow DOM**, **CSS `url()`/`@import`**, **JSON API URLs**, **HTML comments**, **`__NEXT_DATA__`/`__NUXT__`**, dynamic `import()`, **5 MB JS bundles**, and **`.js.map` source maps**
+- Added **`forms.txt`**, **`websockets.txt`**, **`secrets.txt`**, **`urls_meta.jsonl`** (`method` + `post_keys`), **`tree.html`**, and **`report.json`**
+- Added **`--tor` / `--tor-port`** with DNS-leak protection, **`--passive`** (crt.sh + Wayback), **`--speed`** presets, **`-l`** batch URL list, **`-e`** extension wordlist file, and **`--resume`** checkpoints
+- Added **asset ancestor folder walking** (`/assets/` → `/assets/vendor/` → `/assets/vendor/js/`)
+- Added **Cloudflare / HTTP 429 recovery**, `/cdn-cgi/` filter, real-version User-Agent syncing, and Chromium `chrome-error://` (Dinosaur Game) filter
+- Added **multi-module SHA-256 integrity & owner attribution lock**
+- Added Windows `.cmd` launcher support in `install.py`
+
+### v1.0.0
+- Initial release with dual crawling modes, `.onion` support, and basic categorization.
+
+---
 
 ## 📞 Contact & Support
 
-<div align="center">
+### 🎯 Developed by **PREKASH TECH**
 
-### 🎯 Developed by PREKASH TECH
+- **GitHub:** [github.com/Prekarshamaxx123](https://github.com/Prekarshamaxx123)
+- **Email:** [slcybertube@gmail.com](mailto:slcybertube@gmail.com)
+- **WhatsApp:** `+94721986326`
 
-**WhatsApp**: +94721986326  
-**Email**: slcybertube@gmail.com  
-**GitHub**: github.com/Prekarshamaxx123  
+- **Bug Reports & Feature Requests:** [Open a GitHub Issue](https://github.com/Prekarshamaxx123/dog-crawler/issues)
+- **Educational Use:** Priority support
 
-</div>
+---
 
-### Support Information
-- **Bug Reports**: Create GitHub issues
-- **Feature Requests**: Contact via WhatsApp
-- **Custom Solutions**: Available upon request
-- **Educational Use**: Priority support
+## ⚠️ Legal Disclaimer
 
-### ⚠️ Important Notes
-- This tool is for **educational purposes only**
-- Always respect `robots.txt` and website terms
-- Use responsibly and ethically
-- Obtain proper authorization before scanning
-
-## ⚠️ Disclaimer
-
-```text
-███████╗███████╗███████╗███████╗
-██╔════╝██╔════╝██╔════╝██╔════╝
-█████╗  █████╗  █████╗  █████╗  
-██╔══╝  ██╔══╝  ██╔══╝  ██╔══╝  
-██║     ███████╗██║     ███████╗
-╚═╝     ╚══════╝╚═╝     ╚══════╝
-```
-
-**LEGAL DISCLAIMER**: This tool is developed for educational and authorized security testing purposes only. The developers are not responsible for any misuse or damage caused by this program. Users must ensure they have proper authorization before scanning any website or network.
-
-### 🎓 Educational Purpose Only
-- Intended for cybersecurity education
-- Use in authorized environments only
-- Respect privacy and legal boundaries
-- Follow ethical hacking guidelines
-
-### 📜 License
-This project is licensed for educational use. Commercial use requires explicit permission from the developer.
+**DogCrawler** is developed strictly for **educational purposes, defensive website auditing, and authorized security testing only**. Users must obtain explicit written authorization before crawling or testing any website or network they do not own. The author (**Prekarshamaxx123 / PREKASH TECH**) is not responsible for any misuse or damage caused by this software.
 
 ---
 
 <div align="center">
 
-**🐕 Dog-Crawler - Worldwide Best Crawling Tool**  
-*Advanced Web Reconnaissance Solution*
+**🐕 DogCrawler v3.0 — Modern Tree-Based Runtime Web Crawler**
 
-**⭐ Star this repository if you find it helpful!**
+If this tool helps your workflow, please consider giving it a ⭐ on GitHub!
+
+<sub>© 2026 Prekarshamaxx123 (PREKASH TECH). All Rights Reserved.</sub>
 
 </div>
-
-## 🔄 Update Log
-
-### Version 1.0.0
-- Initial release with dual crawling modes
-- Onion site support
-- Comprehensive output system
-- Cross-platform compatibility
-
-### Planned Features
-- [ ] API integration
-- [ ] Report generation (PDF/HTML)
-- [ ] Advanced filtering options
-- [ ] Plugin system
-
----
-
-*Last Updated: November 2025*  
-*© 2025 PREKASH. All Rights Reserved.*

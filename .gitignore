@@ -1,0 +1,19 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# OS & editor metadata
+.directory
+.DS_Store
+Thumbs.db
+*.tmp
+.dogcrawler_launcher.tmp
+
+# DogCrawler runtime scan outputs & checkpoints
+.dogcrawler_state.json
+cybertubelk.xyz/
+www.doenets.lk/
